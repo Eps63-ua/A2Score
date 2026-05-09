@@ -11,7 +11,7 @@ type ResultTab = 'visual' | 'kern';
 type ScorePreviewProps = {
   isGenerating: boolean;
   generatedScore: string | null;
-  scoreSvg: string | null;
+  scoreSvgPages: string[];
   activeTab: ResultTab;
   displayTitle: string | null;
   onChangeTab: (tab: ResultTab) => void;
@@ -21,7 +21,7 @@ type ScorePreviewProps = {
 const ScorePreview: React.FC<ScorePreviewProps> = ({
   isGenerating,
   generatedScore,
-  scoreSvg,
+  scoreSvgPages,
   activeTab,
   displayTitle,
   onChangeTab,
@@ -85,17 +85,22 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
 
           {activeTab === 'visual' && (
             <div className="generated-result">
-              {scoreSvg ? (
-                <div
-                  className="score-svg-container"
-                  dangerouslySetInnerHTML={{ __html: scoreSvg }}
-                />
-              ) : (
-                <div className="empty-score">
-                  <IonIcon icon={musicalNoteOutline} />
-                  <p>No hay partitura visual disponible</p>
-                </div>
-              )}
+              {scoreSvgPages.length > 0 ? (
+              <div className="score-pages-container">
+                {scoreSvgPages.map((svgPage, index) => (
+                  <div
+                    key={index}
+                    className="score-svg-container"
+                    dangerouslySetInnerHTML={{ __html: svgPage }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-score">
+                <IonIcon icon={musicalNoteOutline} />
+                <p>No hay partitura visual disponible</p>
+              </div>
+            )}
             </div>
           )}
 

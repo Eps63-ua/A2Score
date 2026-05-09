@@ -14,21 +14,424 @@ import {
 import {
   musicalNotesOutline,
   homeOutline,
-  bookOutline,
-  personOutline,
 } from 'ionicons/icons';
 
 import AudioUploader from '../components/AudioUploader';
 import ScorePreview from '../components/ScorePreview';
 
-import { renderKernToSvg } from '../services/verovioService';
+import { renderKernToSvgPages } from '../services/verovioService';
 import { downloadTextFile } from '../services/downloadService';
-import { downloadSvgAsPdf } from '../services/pdfService';
+import { downloadSvgPagesAsPdf } from '../services/pdfService';
 
 import './Home.css';
 
 // Tipo de pestaña en el resultado de la partitura
 type ResultTab = 'visual' | 'kern';
+
+const SAMPLE_KERN = `!!!COM:
+!!!OTL: C Bebop Major Scale
+!!!OMD: [quarter] = 100
+**kern
+*Trd-1c-2
+*clefG2
+*k[b-e-]
+*M4/4
+*MM100
+=1
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=2
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=3
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=4
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=5
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=6
+8A-L
+8AJ
+2.B-
+=7
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=8
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=9
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=10
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=11
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=12
+8A-L
+8AJ
+2.B-
+=13
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=14
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=15
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=16
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=17
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=18
+8A-L
+8AJ
+2.B-
+=19
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=20
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=21
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=22
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=23
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=24
+8A-L
+8AJ
+2.B-
+=1
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=2
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=3
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=4
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=5
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=6
+8A-L
+8AJ
+2.B-
+=7
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=8
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=9
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=10
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=11
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=12
+8A-L
+8AJ
+2.B-
+=13
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=14
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=15
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=16
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=17
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=18
+8A-L
+8AJ
+2.B-
+=19
+8B-L
+8cJ
+8dL
+8e-J
+8fL
+8gJ
+8a-L
+8aJ
+=20
+8b-L
+8ccJ
+8ddL
+8ee-J
+8ffL
+8ggJ
+8aa-L
+8aaJ
+=21
+8bb-L
+8cccJ
+8dddL
+8eee-J
+8dddL
+8cccJ
+8bb-L
+8aaJ
+=22
+8aa-L
+8ggJ
+8ffL
+8ee-J
+8ddL
+8ccJ
+8b-L
+8aJ
+=23
+8a-L
+8gJ
+8fL
+8e-J
+8dL
+8cJ
+8B-L
+8AJ
+=24
+8A-L
+8AJ
+2.B-
+==
+*-
+!! title: @{OTL}`;
 
 const Home: FC = () => {
   // useState es un hook de React.
@@ -42,7 +445,7 @@ const Home: FC = () => {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedScore, setGeneratedScore] = useState<string | null>(null);
-  const [scoreSvg, setScoreSvg] = useState<string | null>(null);
+  const [scoreSvgPages, setScoreSvgPages] = useState<string[]>([]);
 
   const [activeResultTab, setActiveResultTab] = useState<ResultTab>('visual');
 
@@ -113,7 +516,7 @@ const Home: FC = () => {
 
     // Al cambiar de audio, limpiamos resultado anterior
     setGeneratedScore(null);
-    setScoreSvg(null);
+    setScoreSvgPages([]);
     setActiveResultTab('visual');
 
     // También limpiamos el título para que no se quede el de otra partitura
@@ -129,280 +532,23 @@ const Home: FC = () => {
   };
 
   // Se ejecuta cuando pulsamos el botón de generar partitura en AudioUploader.
-  // Es async porque renderKernToSvg usa Verovio y devuelve una promesa.
+  // Es async porque renderKernToSvgPages usa Verovio y devuelve una promesa.
   const handleGenerateScore = async () => {
     if (!audioFile) return;
 
     setIsGenerating(true);
     setGeneratedScore(null);
-    setScoreSvg(null);
+    setScoreSvgPages([]);
     setActiveResultTab('visual');
 
     try {
-      // Por ahora usamos un Kern de prueba.
-      // Más adelante, aquí irá el resultado devuelto por el modelo de IA.
-      const simulatedKern = `!!!COM:
-!!!OTL: C Bebop Major Scale
-!!!OMD: [quarter] = 100
-**kern
-*Trd-1c-2
-*clefG2
-*k[b-e-]
-*M4/4
-*MM100
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-==
-*-
-!! title: @{OTL}`;
+      // TODO: sustituir este Kern de prueba por la respuesta del backend de IA.
+      const generatedKern = SAMPLE_KERN;
 
-      const svg = await renderKernToSvg(simulatedKern);
+      const svgPages = await renderKernToSvgPages(generatedKern);
 
-      setGeneratedScore(simulatedKern);
-      setScoreSvg(svg);
+      setGeneratedScore(generatedKern);
+      setScoreSvgPages(svgPages);
     } catch (error) {
       console.error(error);
       alert('No se ha podido generar la partitura desde el Kern.');
@@ -422,11 +568,11 @@ const Home: FC = () => {
   };
 
   const handleDownloadPdf = async () => {
-    if (!scoreSvg) return;
+    if (scoreSvgPages.length === 0) return;
 
     try {
-      await downloadSvgAsPdf(
-        scoreSvg,
+      await downloadSvgPagesAsPdf(
+        scoreSvgPages,
         `${getDownloadFilenameBase()}.pdf`,
         {
           title: getResolvedTitle(),
@@ -467,16 +613,6 @@ const Home: FC = () => {
                 <IonIcon icon={homeOutline} />
                 Principal
               </button>
-
-              <button className="nav-button">
-                <IonIcon icon={bookOutline} />
-                Mis Partituras
-              </button>
-
-              <button className="nav-button">
-                <IonIcon icon={personOutline} />
-                Perfil
-              </button>
             </nav>
           </header>
 
@@ -496,7 +632,7 @@ const Home: FC = () => {
             <ScorePreview
               isGenerating={isGenerating}
               generatedScore={generatedScore}
-              scoreSvg={scoreSvg}
+              scoreSvgPages={scoreSvgPages}
               activeTab={activeResultTab}
               displayTitle={generatedScore ? getResolvedTitle() : null}
               onChangeTab={setActiveResultTab}
@@ -508,16 +644,6 @@ const Home: FC = () => {
             <button className="mobile-nav-item active">
               <IonIcon icon={homeOutline} />
               <span>Principal</span>
-            </button>
-
-            <button className="mobile-nav-item">
-              <IonIcon icon={bookOutline} />
-              <span>Partituras</span>
-            </button>
-
-            <button className="mobile-nav-item">
-              <IonIcon icon={personOutline} />
-              <span>Perfil</span>
             </button>
           </nav>
 
