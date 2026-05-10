@@ -5,19 +5,11 @@ import {
   type FC,
 } from 'react';
 
-import {
-  IonContent,
-  IonIcon,
-  IonPage,
-} from '@ionic/react';
+import {IonContent, IonPage} from '@ionic/react';
 
-import {
-  musicalNotesOutline,
-  homeOutline,
-} from 'ionicons/icons';
 
-import AudioUploader from '../components/AudioUploader';
-import ScorePreview from '../components/ScorePreview';
+import AudioUploader from '../components/upload/AudioUploader';
+import ScorePreview from '../components/score/ScorePreview';
 
 import { renderKernToSvgPages } from '../services/verovioService';
 import { downloadTextFile } from '../services/downloadService';
@@ -27,7 +19,9 @@ import { useHistory } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { createScore } from '../services/scoresService';
 
-import './Home.css';
+import AppNavigation from '../components/layout/AppNavigation';
+
+import '../styles//Home.css';
 
 // Tipo de pestaña en el resultado de la partitura
 type ResultTab = 'visual' | 'kern';
@@ -447,25 +441,7 @@ const Home: FC = () => {
     <IonPage>
       <IonContent fullscreen className="sonic-page">
         <div className="app-shell">
-
-          <header className="top-bar">
-            <div className="brand">
-              <div className="brand-icon">
-                <IonIcon icon={musicalNotesOutline} />
-              </div>
-
-              <h1>
-                <span>SonicSheet</span> AI
-              </h1>
-            </div>
-
-            <nav className="desktop-nav">
-              <button className="nav-button active">
-                <IonIcon icon={homeOutline} />
-                Principal
-              </button>
-            </nav>
-          </header>
+          <AppNavigation />
 
           <main className="main-layout">
             <AudioUploader
@@ -493,14 +469,6 @@ const Home: FC = () => {
               onSaveScore={handleSaveScore}
             />
           </main>
-
-          <nav className="mobile-nav">
-            <button className="mobile-nav-item active">
-              <IonIcon icon={homeOutline} />
-              <span>Principal</span>
-            </button>
-          </nav>
-
         </div>
       </IonContent>
     </IonPage>

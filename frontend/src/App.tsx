@@ -6,7 +6,10 @@ import { IonReactRouter } from '@ionic/react-router';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Profile from './pages/Profile';
 import MyScores from './pages/MyScores';
+import ScoreDetail from './pages/ScoreDetail';
+
 
 import ProtectedRoute from './routes/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
@@ -52,7 +55,10 @@ const App: React.FC = () => (
           <Route exact path="/register" component={Register} />
           <Route exact path="/home" component={Home} />
 
+          <ProtectedRoute exact path="/profile" component={Profile} />
           <ProtectedRoute exact path="/my-scores" component={MyScores} />
+          <ProtectedRoute exact path="/my-scores/:scoreId" component={ScoreDetail} />
+
 
           <Route exact path="/">
             <Redirect to="/home" />

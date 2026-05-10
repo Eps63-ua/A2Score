@@ -1,77 +1,87 @@
 import { supabase } from './supabaseClient';
-import type { CreateScoreInput, Score } from '../types/score';
+import type { Score } from '../types/score';
 
-export const createScore = async (
-  input: CreateScoreInput
-): Promise<Score> => {
-  const { data: userData, error: userError } = await supabase.auth.getUser();
+export const createScore = async ({
+  title,
+  kern,
+  audioName,
+  modelVersion,
+}: {
+  title: string;
+  kern: string;
+  audioName: string | null;
+  modelVersion: string;
+}) => {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
 
-  if (userError) {
-    throw userError;
-  }
-
-  const user = userData.user;
-
-  if (!user) {
-    throw new Error('No hay ningún usuario autenticado.');
-  }
+  if (userError) throw userError;
+  if (!user) throw new Error('No hay ningún usuario autenticado.');
 
   const { data, error } = await supabase
     .from('scores')
     .insert({
       user_id: user.id,
-      title: input.title,
-      kern: input.kern,
-      audio_name: input.audioName ?? null,
-      source_instrument: input.sourceInstrument ?? null,
-      model_version: input.modelVersion ?? null,
+      title,
+      kern,
+      audio_name: audioName,
+      model_version: modelVersion,
     })
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
-  return data as Score;
+  return data;
 };
 
-export const getMyScores = async (): Promise<Score[]> => {
+export const getUserScores = async (): Promise<Score[]> => {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!user) throw new Error('No hay ningún usuario autenticado.');
+
   const { data, error } = await supabase
     .from('scores')
     .select('*')
+    .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
   return (data ?? []) as Score[];
 };
 
-export const getScoreById = async (
-  scoreId: string
-): Promise<Score | null> => {
+export const getScoreById = async (scoreId: string): Promise<Score | null> => {
+  if (!scoreId || scoreId === 'undefined') {
+    throw new Error('El identificador de la partitura no es válido.');
+  }
+
   const { data, error } = await supabase
     .from('scores')
     .select('*')
     .eq('id', scoreId)
-    .maybeSingle();
+    .single();
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 
-  return data as Score | null;
+  return data as Score;
 };
 
 export const deleteScore = async (scoreId: string) => {
+  if (!scoreId || scoreId === 'undefined') {
+    throw new Error('El identificador de la partitura no es válido.');
+  }
+
   const { error } = await supabase
     .from('scores')
     .delete()
     .eq('id', scoreId);
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
 };

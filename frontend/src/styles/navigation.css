@@ -1,0 +1,136 @@
+.top-bar {
+  height: 64px;
+  padding: 0 30px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(215, 185, 245, 0.55);
+  box-shadow: 0 4px 18px rgba(87, 39, 120, 0.08);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #9b16ff, #ec0b8d);
+  box-shadow: 0 8px 18px rgba(160, 40, 220, 0.26);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon ion-icon {
+  color: white;
+  font-size: 24px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(90deg, #7d16e8, #e9008a, #ff6a00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-button {
+  border: none;
+  background: transparent;
+  color: #40506a;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 11px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.nav-button ion-icon {
+  font-size: 17px;
+}
+
+.nav-button.active {
+  color: white;
+  background: linear-gradient(135deg, #9b16ff, #ec0b8d);
+  box-shadow: 0 8px 18px rgba(164, 42, 221, 0.25);
+}
+
+.mobile-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .top-bar {
+    height: 64px;
+    padding: 0 28px 0 14px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-nav {
+    height: 74px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(215, 185, 245, 0.6);
+    box-shadow: 0 -8px 18px rgba(60, 35, 80, 0.08);
+
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .mobile-nav-item {
+    border: none;
+    background: transparent;
+    color: #8da0bd;
+    font-size: 12px;
+    font-weight: 700;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .mobile-nav-item ion-icon {
+    font-size: 23px;
+  }
+
+  .mobile-nav-item.active {
+    color: #9b16ff;
+  }
+}

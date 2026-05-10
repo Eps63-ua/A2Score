@@ -1,0 +1,1 @@
+export const APP_NAME = 'A2Score';

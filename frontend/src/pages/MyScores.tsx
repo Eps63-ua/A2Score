@@ -1,27 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+
 import {
-  IonButton,
   IonContent,
   IonIcon,
   IonPage,
   IonSpinner,
+  useIonViewWillEnter,
 } from '@ionic/react';
+
 import {
-  musicalNotesOutline,
+  bookOutline,
+  chevronForwardOutline,
   trashOutline,
-  logOutOutline,
-  homeOutline,
 } from 'ionicons/icons';
+
 import { useHistory } from 'react-router-dom';
 
-import { useAuth } from '../context/AuthContext';
-import { deleteScore, getMyScores } from '../services/scoresService';
+import AppNavigation from '../components/layout/AppNavigation';
 import type { Score } from '../types/score';
-import './MyScores.css';
+import { getUserScores, deleteScore } from '../services/scoresService';
+
+import '../styles/MyScores.css';
 
 const MyScores: React.FC = () => {
   const history = useHistory();
-  const { logout, user } = useAuth();
 
   const [scores, setScores] = useState<Score[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,24 +34,37 @@ const MyScores: React.FC = () => {
     setErrorMessage('');
 
     try {
-      const data = await getMyScores();
-      setScores(data);
-    } catch (error) {
-      console.error(error);
-      setErrorMessage('No se han podido cargar tus partituras.');
+      const savedScores = await getUserScores();
+      setScores(savedScores);
+    } catch (error: any) {
+      console.error('Error al cargar partituras:', error);
+      setErrorMessage(
+        error?.message ?? 'No se han podido cargar tus partituras.'
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  useEffect(() => {
+  useIonViewWillEnter(() => {
     loadScores();
-  }, []);
+  });
 
-  const handleDelete = async (scoreId: string) => {
-    const confirmDelete = window.confirm('¿Quieres borrar esta partitura?');
+  const handleOpenScore = (scoreId: string) => {
+    history.push(`/my-scores/${scoreId}`);
+  };
 
-    if (!confirmDelete) return;
+  const handleDeleteScore = async (
+    event: React.MouseEvent<HTMLButtonElement>,
+    scoreId: string
+  ) => {
+    event.stopPropagation();
+
+    const confirmed = window.confirm(
+      '¿Seguro que quieres eliminar esta partitura?'
+    );
+
+    if (!confirmed) return;
 
     try {
       await deleteScore(scoreId);
@@ -58,94 +73,106 @@ const MyScores: React.FC = () => {
       );
     } catch (error) {
       console.error(error);
-      alert('No se ha podido borrar la partitura.');
+      alert('No se ha podido eliminar la partitura.');
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    history.replace('/login');
+  const formatDate = (dateValue?: string | null) => {
+    if (!dateValue) return 'Fecha no disponible';
+
+    return new Date(dateValue).toLocaleDateString('es-ES', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
   };
 
   return (
     <IonPage>
       <IonContent fullscreen className="scores-page">
-        <div className="scores-shell">
-          <header className="scores-header">
-            <div>
-              <h1>Mis Partituras</h1>
-              <p>{user?.email}</p>
-            </div>
+        <div className="app-shell">
+          <AppNavigation />
 
-            <div className="scores-header-actions">
-              <button
-                className="scores-header-button"
-                onClick={() => history.push('/home')}
-              >
-                <IonIcon icon={homeOutline} />
-                Principal
-              </button>
+          <main className="scores-shell">
+            <section className="scores-header">
+              <h1>Mis partituras</h1>
+              <p>Consulta las partituras que has guardado previamente.</p>
+            </section>
 
-              <button
-                className="scores-header-button"
-                onClick={handleLogout}
-              >
-                <IonIcon icon={logOutOutline} />
-                Salir
-              </button>
-            </div>
-          </header>
+            {isLoading && (
+              <div className="scores-loading">
+                <IonSpinner name="crescent" />
+                <p>Cargando partituras...</p>
+              </div>
+            )}
 
-          {isLoading && (
-            <div className="scores-loading">
-              <IonSpinner name="crescent" />
-              <p>Cargando partituras...</p>
-            </div>
-          )}
+            {!isLoading && errorMessage && (
+              <div className="scores-error">
+                {errorMessage}
+              </div>
+            )}
 
-          {!isLoading && errorMessage && (
-            <div className="scores-error">
-              {errorMessage}
-            </div>
-          )}
+            {!isLoading && !errorMessage && scores.length === 0 && (
+              <div className="scores-empty">
+                <IonIcon icon={bookOutline} />
+                <h2>Todavía no tienes partituras guardadas</h2>
+                <p>
+                  Cuando generes una partitura desde la pantalla principal,
+                  podrás guardarla y verla aquí.
+                </p>
 
-          {!isLoading && !errorMessage && scores.length === 0 && (
-            <div className="scores-empty">
-              <IonIcon icon={musicalNotesOutline} />
-              <h2>Todavía no tienes partituras guardadas</h2>
-              <p>Genera una partitura y guárdala para verla aquí.</p>
+                <button
+                  className="scores-primary-button"
+                  onClick={() => history.push('/home')}
+                >
+                  Ir a Principal
+                </button>
+              </div>
+            )}
 
-              <IonButton onClick={() => history.push('/home')}>
-                Ir a principal
-              </IonButton>
-            </div>
-          )}
-
-          {!isLoading && scores.length > 0 && (
-            <div className="scores-list">
-              {scores.map((score) => (
-                <article className="score-card" key={score.id}>
-                  <div>
-                    <h2>{score.title}</h2>
-                    <p>
-                      {score.audio_name ?? 'Sin audio asociado'}
-                    </p>
-                    <span>
-                      {new Date(score.created_at).toLocaleString()}
-                    </span>
-                  </div>
-
-                  <button
-                    className="score-delete-button"
-                    onClick={() => handleDelete(score.id)}
-                    title="Borrar partitura"
+            {!isLoading && !errorMessage && scores.length > 0 && (
+              <div className="scores-list">
+                {scores.map((score) => (
+                  <article
+                    key={score.id}
+                    className="score-card"
+                    onClick={() => handleOpenScore(score.id)}
                   >
-                    <IonIcon icon={trashOutline} />
-                  </button>
-                </article>
-              ))}
-            </div>
-          )}
+                    <div className="score-card-content">
+                      <h2>{score.title}</h2>
+
+                      <p>
+                        {score.audio_name ??
+                          score.audio_name ??
+                          'Audio no disponible'}
+                      </p>
+
+                      <span>
+                        Guardada el{' '}
+                        {formatDate(score.created_at ?? score.created_at)}
+                      </span>
+                    </div>
+
+                    <div className="score-card-actions">
+                      <button
+                        className="score-delete-button"
+                        onClick={(event) =>
+                          handleDeleteScore(event, score.id)
+                        }
+                        title="Eliminar partitura"
+                      >
+                        <IonIcon icon={trashOutline} />
+                      </button>
+
+                      <div className="score-open-icon">
+                        <IonIcon icon={chevronForwardOutline} />
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </main>
         </div>
       </IonContent>
     </IonPage>

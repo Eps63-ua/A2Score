@@ -8,6 +8,8 @@ import {
   heart,
 } from 'ionicons/icons';
 
+import '../../styles/ScorePreview.css';
+
 type ResultTab = 'visual' | 'kern';
 
 type ScorePreviewProps = {
@@ -18,6 +20,7 @@ type ScorePreviewProps = {
   displayTitle: string | null;
   isSavingScore: boolean;
   isScoreSaved: boolean;
+  showSaveButton?: boolean;
   onChangeTab: (tab: ResultTab) => void;
   onDownloadCurrent: () => void;
   onSaveScore: () => void;
@@ -31,6 +34,7 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
   displayTitle,
   isSavingScore,
   isScoreSaved,
+  showSaveButton = true,
   onChangeTab,
   onDownloadCurrent,
   onSaveScore,
@@ -42,14 +46,16 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
 
         {generatedScore && (
           <div className="score-actions">
-            <button
-              className={`icon-action-button secondary ${isScoreSaved ? 'saved' : ''}`}
-              onClick={onSaveScore}
-              disabled={isSavingScore || isScoreSaved}
-              title={isScoreSaved ? 'Partitura guardada' : 'Guardar partitura'}
-            >
-              <IonIcon icon={isScoreSaved ? heart : heartOutline} />
-            </button>
+            {showSaveButton && (
+              <button
+                className={`icon-action-button secondary ${isScoreSaved ? 'saved' : ''}`}
+                onClick={onSaveScore}
+                disabled={isSavingScore || isScoreSaved}
+                title={isScoreSaved ? 'Partitura guardada' : 'Guardar partitura'}
+              >
+                <IonIcon icon={isScoreSaved ? heart : heartOutline} />
+              </button>
+            )}
 
             <button
               className="icon-action-button"

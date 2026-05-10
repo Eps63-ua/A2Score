@@ -1,25 +1,20 @@
 .scores-page {
-  --background: linear-gradient(135deg, #fff7fb 0%, #fbf3ff 45%, #fff8f0 100%);
+  --background: #fbf3fa;
 }
 
 .scores-shell {
   max-width: 960px;
   margin: 0 auto;
-  padding: 28px 18px;
+  padding: 32px 18px 96px 18px;
 }
 
 .scores-header {
   margin-bottom: 24px;
-  padding: 22px;
+  padding: 24px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.80);
   border: 1px solid rgba(218, 190, 245, 0.72);
   box-shadow: 0 14px 28px rgba(60, 35, 80, 0.12);
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
 
 .scores-header h1 {
@@ -36,25 +31,6 @@
   font-weight: 700;
 }
 
-.scores-header-actions {
-  display: flex;
-  gap: 10px;
-}
-
-.scores-header-button {
-  border: none;
-  border-radius: 14px;
-  padding: 11px 14px;
-  color: white;
-  background: linear-gradient(135deg, #9b16ff, #ec0b8d);
-  font-weight: 800;
-  cursor: pointer;
-
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
 .scores-loading,
 .scores-empty {
   min-height: 340px;
@@ -65,6 +41,19 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+.scores-loading p {
+  margin-top: 14px;
+  color: #8da0bd;
+  font-weight: 700;
+}
+
+.scores-empty {
+  padding: 34px 22px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(218, 190, 245, 0.62);
 }
 
 .scores-empty ion-icon {
@@ -81,9 +70,28 @@
 }
 
 .scores-empty p {
-  margin: 0 0 18px 0;
+  max-width: 430px;
+  margin: 0 0 20px 0;
   color: #7d6b91;
   font-weight: 700;
+  line-height: 1.5;
+}
+
+.scores-primary-button {
+  border: none;
+  border-radius: 15px;
+  padding: 13px 18px;
+  color: white;
+  background: linear-gradient(135deg, #9b16ff, #ec0b8d);
+  box-shadow: 0 10px 22px rgba(164, 42, 221, 0.24);
+  font-size: 15px;
+  font-weight: 850;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .scores-error {
@@ -107,6 +115,8 @@
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(218, 190, 245, 0.72);
   box-shadow: 0 10px 20px rgba(60, 35, 80, 0.09);
+  cursor: pointer;
+  transition: 0.18s ease;
 
   display: flex;
   align-items: center;
@@ -114,11 +124,23 @@
   gap: 14px;
 }
 
+.score-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px rgba(60, 35, 80, 0.13);
+}
+
+.score-card-content {
+  min-width: 0;
+}
+
 .score-card h2 {
   margin: 0 0 5px 0;
   color: #2f3d54;
   font-size: 18px;
   font-weight: 850;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .score-card p {
@@ -132,6 +154,12 @@
   color: #9b8aa8;
   font-size: 13px;
   font-weight: 700;
+}
+
+.score-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .score-delete-button {
@@ -148,22 +176,57 @@
   justify-content: center;
 }
 
-.score-delete-button ion-icon {
+.score-delete-button:hover {
+  background: rgba(244, 63, 94, 0.16);
+}
+
+.score-delete-button ion-icon,
+.score-open-icon ion-icon {
   font-size: 20px;
 }
 
+.score-open-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  color: #9b16ff;
+  background: rgba(155, 22, 255, 0.08);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (max-width: 700px) {
+  .scores-shell {
+    padding: 22px 16px 96px 16px;
+  }
+
   .scores-header {
-    flex-direction: column;
+    padding: 20px;
+  }
+
+  .scores-header h1 {
+    font-size: 24px;
+  }
+
+  .score-card {
     align-items: flex-start;
   }
 
-  .scores-header-actions {
-    width: 100%;
+  .score-card-actions {
+    flex-shrink: 0;
   }
+}
 
-  .scores-header-button {
-    flex: 1;
-    justify-content: center;
+.score-detail-shell {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 32px 22px 96px 22px;
+}
+
+@media (max-width: 900px) {
+  .score-detail-shell {
+    padding: 22px 16px 96px 16px;
   }
 }

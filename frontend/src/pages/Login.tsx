@@ -9,7 +9,7 @@ import {
 import { Link, useHistory } from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
-import './Auth.css';
+import '../styles/Auth.css';
 
 const Login: React.FC = () => {
   const history = useHistory();
