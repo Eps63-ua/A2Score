@@ -386,6 +386,32 @@
   font-size: 20px;
 }
 
+.score-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.icon-action-button.secondary {
+  background: rgba(155, 22, 255, 0.10);
+  color: #9b16ff;
+  box-shadow: none;
+}
+
+.icon-action-button.secondary:hover {
+  background: rgba(155, 22, 255, 0.16);
+}
+
+.icon-action-button.secondary.saved {
+  color: #ec0b8d;
+  background: rgba(236, 11, 141, 0.12);
+}
+
+.icon-action-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 
 /* =========================
    EMPTY / LOADING STATES

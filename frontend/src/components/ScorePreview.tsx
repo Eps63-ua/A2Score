@@ -4,6 +4,8 @@ import {
   downloadOutline,
   imageOutline,
   codeSlashOutline,
+  heartOutline,
+  heart,
 } from 'ionicons/icons';
 
 type ResultTab = 'visual' | 'kern';
@@ -14,8 +16,11 @@ type ScorePreviewProps = {
   scoreSvgPages: string[];
   activeTab: ResultTab;
   displayTitle: string | null;
+  isSavingScore: boolean;
+  isScoreSaved: boolean;
   onChangeTab: (tab: ResultTab) => void;
   onDownloadCurrent: () => void;
+  onSaveScore: () => void;
 };
 
 const ScorePreview: React.FC<ScorePreviewProps> = ({
@@ -24,8 +29,11 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
   scoreSvgPages,
   activeTab,
   displayTitle,
+  isSavingScore,
+  isScoreSaved,
   onChangeTab,
   onDownloadCurrent,
+  onSaveScore,
 }) => {
   return (
     <section className="panel score-panel">
@@ -33,13 +41,24 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
         <h2>Partitura Generada</h2>
 
         {generatedScore && (
-          <button
-            className="icon-action-button"
-            onClick={onDownloadCurrent}
-            title={activeTab === 'visual' ? 'Descargar PDF' : 'Descargar Kern'}
-          >
-            <IonIcon icon={downloadOutline} />
-          </button>
+          <div className="score-actions">
+            <button
+              className={`icon-action-button secondary ${isScoreSaved ? 'saved' : ''}`}
+              onClick={onSaveScore}
+              disabled={isSavingScore || isScoreSaved}
+              title={isScoreSaved ? 'Partitura guardada' : 'Guardar partitura'}
+            >
+              <IonIcon icon={isScoreSaved ? heart : heartOutline} />
+            </button>
+
+            <button
+              className="icon-action-button"
+              onClick={onDownloadCurrent}
+              title={activeTab === 'visual' ? 'Descargar PDF' : 'Descargar Kern'}
+            >
+              <IonIcon icon={downloadOutline} />
+            </button>
+          </div>
         )}
       </div>
 
@@ -86,21 +105,21 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
           {activeTab === 'visual' && (
             <div className="generated-result">
               {scoreSvgPages.length > 0 ? (
-              <div className="score-pages-container">
-                {scoreSvgPages.map((svgPage, index) => (
-                  <div
-                    key={index}
-                    className="score-svg-container"
-                    dangerouslySetInnerHTML={{ __html: svgPage }}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="empty-score">
-                <IonIcon icon={musicalNoteOutline} />
-                <p>No hay partitura visual disponible</p>
-              </div>
-            )}
+                <div className="score-pages-container">
+                  {scoreSvgPages.map((svgPage, index) => (
+                    <div
+                      key={index}
+                      className="score-svg-container"
+                      dangerouslySetInnerHTML={{ __html: svgPage }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-score">
+                  <IonIcon icon={musicalNoteOutline} />
+                  <p>No hay partitura visual disponible</p>
+                </div>
+              )}
             </div>
           )}
 

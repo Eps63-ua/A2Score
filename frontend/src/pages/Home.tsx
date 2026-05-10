@@ -23,6 +23,10 @@ import { renderKernToSvgPages } from '../services/verovioService';
 import { downloadTextFile } from '../services/downloadService';
 import { downloadSvgPagesAsPdf } from '../services/pdfService';
 
+import { useHistory } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { createScore } from '../services/scoresService';
+
 import './Home.css';
 
 // Tipo de pestaña en el resultado de la partitura
@@ -37,202 +41,6 @@ const SAMPLE_KERN = `!!!COM:
 *k[b-e-]
 *M4/4
 *MM100
-=1
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=2
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=3
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=4
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=5
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=6
-8A-L
-8AJ
-2.B-
-=7
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=8
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=9
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=10
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=11
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=12
-8A-L
-8AJ
-2.B-
-=13
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=14
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=15
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=16
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=17
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=18
-8A-L
-8AJ
-2.B-
-=19
-8B-L
-8cJ
-8dL
-8e-J
-8fL
-8gJ
-8a-L
-8aJ
-=20
-8b-L
-8ccJ
-8ddL
-8ee-J
-8ffL
-8ggJ
-8aa-L
-8aaJ
-=21
-8bb-L
-8cccJ
-8dddL
-8eee-J
-8dddL
-8cccJ
-8bb-L
-8aaJ
-=22
-8aa-L
-8ggJ
-8ffL
-8ee-J
-8ddL
-8ccJ
-8b-L
-8aJ
-=23
-8a-L
-8gJ
-8fL
-8e-J
-8dL
-8cJ
-8B-L
-8AJ
-=24
-8A-L
-8AJ
-2.B-
 =1
 8B-L
 8cJ
@@ -449,6 +257,11 @@ const Home: FC = () => {
 
   const [activeResultTab, setActiveResultTab] = useState<ResultTab>('visual');
 
+  const history = useHistory();
+  const { user } = useAuth();
+  const [isSavingScore, setIsSavingScore] = useState(false);
+  const [isScoreSaved, setIsScoreSaved] = useState(false);
+
   // Convierte segundos en formato mm:ss
   const formatDuration = (seconds: number) => {
     if (!Number.isFinite(seconds)) return null;
@@ -521,6 +334,9 @@ const Home: FC = () => {
 
     // También limpiamos el título para que no se quede el de otra partitura
     setScoreTitle('');
+
+    //quitamos si se ha guardado o no
+    setIsScoreSaved(false);
   };
 
   // Manejador del evento onLoadedMetadata del reproductor de audio
@@ -540,6 +356,7 @@ const Home: FC = () => {
     setGeneratedScore(null);
     setScoreSvgPages([]);
     setActiveResultTab('visual');
+    setIsScoreSaved(false);
 
     try {
       // TODO: sustituir este Kern de prueba por la respuesta del backend de IA.
@@ -592,6 +409,40 @@ const Home: FC = () => {
     }
   };
 
+  const handleSaveScore = async () => {
+    if (!generatedScore) return;
+
+    //si no estamos logeados no deja gardarla y nos lleva a login
+    if (!user) {
+      const wantsLogin = window.confirm(
+        'Para guardar partituras necesitas iniciar sesión. ¿Quieres ir al login?'
+      );
+
+      if (wantsLogin) {
+        history.push('/login');
+      }
+
+      return;
+    }
+
+    setIsSavingScore(true);
+
+    try {
+      await createScore({
+        title: getResolvedTitle(),
+        kern: generatedScore,
+        audioName: audioFile?.name ?? null,
+        modelVersion: 'crnn-demo',
+      });
+
+      setIsScoreSaved(true);
+    } catch (error) {
+      console.error(error);
+      alert('No se ha podido guardar la partitura.');
+    } finally {
+      setIsSavingScore(false);
+    }
+  };
   return (
     <IonPage>
       <IonContent fullscreen className="sonic-page">
@@ -635,8 +486,11 @@ const Home: FC = () => {
               scoreSvgPages={scoreSvgPages}
               activeTab={activeResultTab}
               displayTitle={generatedScore ? getResolvedTitle() : null}
+              isSavingScore={isSavingScore}
+              isScoreSaved={isScoreSaved}
               onChangeTab={setActiveResultTab}
               onDownloadCurrent={handleDownloadCurrent}
+              onSaveScore={handleSaveScore}
             />
           </main>
 
