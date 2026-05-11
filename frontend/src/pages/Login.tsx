@@ -7,7 +7,7 @@ import {
   IonSpinner,
 } from '@ionic/react';
 import { Link, useHistory } from 'react-router-dom';
-
+import { APP_NAME } from '../config/app';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Auth.css';
 
@@ -42,7 +42,7 @@ const Login: React.FC = () => {
     <IonPage>
       <IonContent fullscreen className="auth-page">
         <div className="auth-card">
-          <h1>SonicSheet AI</h1>
+          <h1>{APP_NAME}</h1>
           <p>Inicia sesión para guardar y consultar tus partituras.</p>
 
           <form onSubmit={handleLogin}>
