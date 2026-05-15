@@ -1,12 +1,28 @@
+import collections
+import collections.abc
+
 import joblib
 from typing import List, Dict, Tuple, Union
 
 import torch
 import numpy as np
+
+# Parche para que madmom funcione en versiones nuevas de Python/Numpy
+collections.MutableSequence = collections.abc.MutableSequence
+collections.MutableMapping = collections.abc.MutableMapping
+collections.Sequence = collections.abc.Sequence
+collections.Mapping = collections.abc.Mapping
+
+np.float = float
+np.int = int
+np.complex = complex
+np.bool = bool
+
 from madmom.audio.spectrogram import (
     LogarithmicFilterbank,
     LogarithmicFilteredSpectrogram,
 )
+from my_utils.encoding_convertions import krnConverter
 from my_utils.encoding_convertions import krnConverter
 
 MEMORY = joblib.memory.Memory("./joblib_cache", mmap_mode="r", verbose=0)

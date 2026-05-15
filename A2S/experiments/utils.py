@@ -37,7 +37,7 @@ def check_and_retrieve_vocabulary(
         krn_parser = krnConverter(encoding=encoding)
 
         vocab = []
-        kern_folder = os.path.join(DATASET_PATH, "kern")
+        kern_folder = os.path.join(DATASET_PATH, "krn", "tenor")
 
         for f in os.listdir(kern_folder):
             if (f.endswith(".krn") or f.endswith(".skm")) and not f.startswith("."):

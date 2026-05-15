@@ -27,7 +27,7 @@ def train_model(
     experiment_dict = EXPERIMENTS[experiment_id]
 
     audio_root = os.path.join(DATASET_PATH, "audio")
-    kern_root = os.path.join(DATASET_PATH, "kern")
+    kern_root = os.path.join(DATASET_PATH, "krn", "tenor")
 
     experiment_name = experiment_dict["name"]
 
