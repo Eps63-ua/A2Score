@@ -41,8 +41,18 @@ elif [ "$MODE" = "all" ]; then
         python train.py --experiment_id $i --encoding $ENCODING --batch_size $BATCH_SIZE --epochs $EPOCHS --patience $PATIENCE
     done
 
+elif [ "$MODE" = "final_app" ]; then
+    echo "Entrenando modelo general final para la aplicación"
+
+    python train.py \
+        --experiment_id 300 \
+        --encoding $ENCODING \
+        --batch_size $BATCH_SIZE \
+        --epochs $EPOCHS \
+        --patience $PATIENCE
+
 else
     echo "Modo no reconocido: $MODE"
-    echo "Usa: quick, individuals, general o all"
+    echo "Usa: quick, individuals, general, final_app o all"
     exit 1
 fi

@@ -216,3 +216,22 @@ class CTCTrainedCRNN:
                 self.logs[k] = ["-"] * len(self.logs["loss"][:-1]) + [self.logs[k]]
         df_logs = pd.DataFrame.from_dict(self.logs)
         df_logs.to_csv(path, index=False)
+
+    def predict_kern(self, audio_path: str) -> str:
+        self.model.eval()
+
+        with torch.no_grad():
+            x = preprocess_audio(
+                audio_path,
+                training=False,
+                width_reduction=self.model.encoder.width_reduction,
+            )
+            x = torch.from_numpy(x).unsqueeze(0).to(self.device)
+
+            ypred = self.model(x)[0].detach().cpu()
+            pred = ctc_greedy_decoder(ypred, self.i2w, self.pad_index)
+
+        if isinstance(pred, list):
+            return "\n".join(pred)
+
+        return str(pred)
