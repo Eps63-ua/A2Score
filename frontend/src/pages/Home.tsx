@@ -147,13 +147,26 @@ const Home: FC = () => {
     try {
       const generatedKern = await transcribeAudio(audioFile);
 
-      const svgPages = await renderKernToSvgPages(generatedKern);
-
       setGeneratedScore(generatedKern);
-      setScoreSvgPages(svgPages);
+
+      try {
+        const svgPages = await renderKernToSvgPages(generatedKern);
+        setScoreSvgPages(svgPages);
+        setActiveResultTab('visual');
+      } catch (renderError) {
+        console.error('Verovio no ha podido renderizar el Kern:', renderError);
+        console.error('Kern que ha fallado:', generatedKern);
+
+        setScoreSvgPages([]);
+        setActiveResultTab('kern');
+
+        alert(
+          'El modelo ha devuelto una transcripción, pero Verovio no ha podido convertirla en partitura visual. Puedes revisar la salida Kern.'
+        );
+      }
     } catch (error) {
       console.error(error);
-      alert('No se ha podido generar la partitura desde el Kern.');
+      alert('No se ha podido generar la transcripción desde el audio.');
     } finally {
       setIsGenerating(false);
     }

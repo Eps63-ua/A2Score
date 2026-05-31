@@ -9,7 +9,7 @@ export const transcribeAudio = async (
   audioFile: File
 ): Promise<string> => {
   const formData = new FormData();
-  formData.append('audio', audioFile);
+  formData.append('file', audioFile);
 
   const response = await fetch(`${API_URL}/transcribe`, {
     method: 'POST',
