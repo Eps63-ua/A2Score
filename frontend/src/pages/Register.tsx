@@ -33,12 +33,12 @@ const Register: React.FC = () => {
       await register(email, password);
 
       setMessage(
-        'Cuenta creada correctamente. Si Supabase tiene activada la confirmación por email, revisa tu correo.'
+        'Revisa tu correo. Si ya tenías cuenta, puedes iniciar sesión o recuperar la contraseña.'
       );
 
       setTimeout(() => {
         history.replace('/login');
-      }, 1500);
+      }, 3000);
     } catch (error) {
       console.error(error);
       setErrorMessage('No se ha podido crear la cuenta.');

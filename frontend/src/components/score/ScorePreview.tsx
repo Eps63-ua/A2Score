@@ -132,7 +132,7 @@ const ScorePreview: React.FC<ScorePreviewProps> = ({
           {activeTab === 'kern' && (
             <div className="generated-result">
               <div className="kern-output">
-                <p>Salida provisional en formato **kern</p>
+                <p>Transcripción en formato Kern/Humdrum</p>
                 <pre>{generatedScore}</pre>
               </div>
             </div>

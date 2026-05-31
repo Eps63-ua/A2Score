@@ -12,6 +12,8 @@ import {
   bookOutline,
   chevronForwardOutline,
   trashOutline,
+  musicalNotesOutline,
+  documentTextOutline,
 } from 'ionicons/icons';
 
 import { useHistory } from 'react-router-dom';
@@ -82,7 +84,7 @@ const MyScores: React.FC = () => {
 
     return new Date(dateValue).toLocaleDateString('es-ES', {
       day: '2-digit',
-      month: '2-digit',
+      month: 'short',
       year: 'numeric',
     });
   };
@@ -95,8 +97,15 @@ const MyScores: React.FC = () => {
 
           <main className="scores-shell">
             <section className="scores-header">
-              <h1>Mis partituras</h1>
-              <p>Consulta las partituras que has guardado previamente.</p>
+              <div>
+                <h1>Mis partituras</h1>
+                <p>Consulta, abre y descarga tus transcripciones guardadas.</p>
+              </div>
+
+              <div className="scores-counter">
+                <strong>{scores.length}</strong>
+                <span>{scores.length === 1 ? 'partitura' : 'partituras'}</span>
+              </div>
             </section>
 
             {isLoading && (
@@ -114,18 +123,23 @@ const MyScores: React.FC = () => {
 
             {!isLoading && !errorMessage && scores.length === 0 && (
               <div className="scores-empty">
-                <IonIcon icon={bookOutline} />
+                <div className="scores-empty-icon">
+                  <IonIcon icon={bookOutline} />
+                </div>
+
                 <h2>Todavía no tienes partituras guardadas</h2>
+
                 <p>
-                  Cuando generes una partitura desde la pantalla principal,
-                  podrás guardarla y verla aquí.
+                  Genera una transcripción desde la pantalla principal y pulsa
+                  el corazón para guardarla en tu biblioteca.
                 </p>
 
                 <button
                   className="scores-primary-button"
                   onClick={() => history.push('/home')}
                 >
-                  Ir a Principal
+                  <IonIcon icon={musicalNotesOutline} />
+                  Crear mi primera partitura
                 </button>
               </div>
             )}
@@ -138,19 +152,28 @@ const MyScores: React.FC = () => {
                     className="score-card"
                     onClick={() => handleOpenScore(score.id)}
                   >
+                    <div className="score-card-icon">
+                      <IonIcon icon={documentTextOutline} />
+                    </div>
+
                     <div className="score-card-content">
                       <h2>{score.title}</h2>
 
                       <p>
-                        {score.audio_name ??
-                          score.audio_name ??
-                          'Audio no disponible'}
+                        {score.audio_name ?? 'Audio no disponible'}
                       </p>
 
-                      <span>
-                        Guardada el{' '}
-                        {formatDate(score.created_at ?? score.created_at)}
-                      </span>
+                      <div className="score-card-meta">
+                        <span>
+                          Guardada el {formatDate(score.created_at)}
+                        </span>
+
+                        {score.model_version && (
+                          <span>
+                            Modelo: {score.model_version}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="score-card-actions">
@@ -164,7 +187,7 @@ const MyScores: React.FC = () => {
                         <IonIcon icon={trashOutline} />
                       </button>
 
-                      <div className="score-open-icon">
+                      <div className="score-open-icon" title="Abrir partitura">
                         <IonIcon icon={chevronForwardOutline} />
                       </div>
                     </div>

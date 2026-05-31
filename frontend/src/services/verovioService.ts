@@ -55,6 +55,7 @@ export const renderKernToSvgPages = async (
     pageHeight: 2200,
     scale: 45,
     adjustPageHeight: false,
+    footer: 'none',
   });
 
   const loaded = toolkit.loadData(kernData);
