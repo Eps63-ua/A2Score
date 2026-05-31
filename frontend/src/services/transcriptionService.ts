@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8000';
+const API_URL = '';
 
 type TranscriptionResponse = {
   kern: string;
@@ -11,12 +11,14 @@ export const transcribeAudio = async (
   const formData = new FormData();
   formData.append('file', audioFile);
 
-  const response = await fetch(`${API_URL}/transcribe`, {
+  const response = await fetch(`${API_URL}/api/transcribe`, {
     method: 'POST',
     body: formData,
   });
 
   if (!response.ok) {
+    const errorText = await response.text();
+    console.error('Error del backend:', errorText);
     throw new Error('No se ha podido transcribir el audio.');
   }
 
