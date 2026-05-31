@@ -1,56 +1,49 @@
 from pathlib import Path
 from uuid import uuid4
-import shutil
 
-from fastapi import APIRouter, File, UploadFile, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException
 
 from app.model.transcriber import Transcriber
 
 
 router = APIRouter()
 
+TMP_DIR = Path("tmp")
+TMP_DIR.mkdir(exist_ok=True)
+
 transcriber = Transcriber()
 
 
 @router.post("/transcribe")
-async def transcribe_audio(audio: UploadFile = File(...)):
-    """
-    Recibe un archivo de audio desde el frontend,
-    lo guarda temporalmente y devuelve una transcripción Kern.
-    """
-
-    if not audio.content_type or not audio.content_type.startswith("audio/"):
+async def transcribe(file: UploadFile = File(...)):
+    if not file.content_type or not file.content_type.startswith("audio/"):
         raise HTTPException(
             status_code=400,
-            detail="El archivo recibido no es un audio válido."
+            detail="El archivo recibido no es un audio válido.",
         )
 
-    tmp_dir = Path("tmp")
-    tmp_dir.mkdir(exist_ok=True)
-
-    file_extension = Path(audio.filename or "audio").suffix
-    temp_filename = f"{uuid4()}{file_extension}"
-    audio_path = tmp_dir / temp_filename
+    suffix = Path(file.filename).suffix if file.filename else ".wav"
+    tmp_path = TMP_DIR / f"{uuid4()}{suffix}"
 
     try:
-        with audio_path.open("wb") as buffer:
-            shutil.copyfileobj(audio.file, buffer)
+        content = await file.read()
 
-        kern = transcriber.predict(audio_path)
+        with open(tmp_path, "wb") as f:
+            f.write(content)
+
+        kern = transcriber.predict(str(tmp_path))
 
         return {
             "kern": kern,
             "model": transcriber.model_name,
         }
 
-    except Exception as error:
-        print("Error durante la transcripción:", error)
-
+    except Exception as exc:
         raise HTTPException(
             status_code=500,
-            detail="No se ha podido transcribir el audio."
+            detail=f"Error durante la transcripción: {str(exc)}",
         )
 
     finally:
-        if audio_path.exists():
-            audio_path.unlink()
+        if tmp_path.exists():
+            tmp_path.unlink()
